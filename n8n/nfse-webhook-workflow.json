@@ -1,0 +1,139 @@
+{
+  "name": "NFS-e Webhook Receiver",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nfse-webhook",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook NFS-e",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-success",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "nfse.authorized",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-success",
+      "name": "NFS-e Autorizada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-1",
+              "name": "saleId",
+              "value": "={{ $json.body.saleId }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-2",
+              "name": "nfseNumero",
+              "value": "={{ $json.body.nfse.numero }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-3",
+              "name": "codigoVerificacao",
+              "value": "={{ $json.body.nfse.codigoVerificacao }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-4",
+              "name": "event",
+              "value": "={{ $json.body.event }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-5",
+              "name": "timestamp",
+              "value": "={{ $json.body.timestamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-success",
+      "name": "Extrair Dados NFS-e",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [720, 200]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-err-1",
+              "name": "saleId",
+              "value": "={{ $json.body.saleId }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-err-2",
+              "name": "error",
+              "value": "={{ $json.body.error }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-err-3",
+              "name": "event",
+              "value": "={{ $json.body.event }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-error",
+      "name": "Extrair Dados Erro",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [720, 420]
+    }
+  ],
+  "connections": {
+    "Webhook NFS-e": {
+      "main": [
+        [{ "node": "NFS-e Autorizada?", "type": "main", "index": 0 }]
+      ]
+    },
+    "NFS-e Autorizada?": {
+      "main": [
+        [{ "node": "Extrair Dados NFS-e", "type": "main", "index": 0 }],
+        [{ "node": "Extrair Dados Erro", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [{ "name": "nfse" }]
+}
