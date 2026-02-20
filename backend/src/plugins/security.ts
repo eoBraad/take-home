@@ -17,7 +17,7 @@ export async function registerSecurity(app: FastifyInstance) {
   });
 
   await app.register(rateLimit, {
-    max: 100,
+    max: 60,
     timeWindow: '1 minute',
   });
 }

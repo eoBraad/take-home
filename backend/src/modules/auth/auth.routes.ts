@@ -27,9 +27,8 @@ export async function authRoutes(app: FastifyInstance) {
       });
     }
 
-    const token = app.jwt.sign(
-      { sub: user.id, email: user.email },
-    );
+    const payload = { sub: user.id, email: user.email, ip: request.ip };
+    const token = app.jwt.sign(payload);
 
     return reply.send({
       accessToken: token,
