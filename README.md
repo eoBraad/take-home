@@ -26,11 +26,14 @@ Aguarde até ver nos logs:
 
 ### Acessar
 
-| Serviço | URL |
-|---------|-----|
-| **Frontend** | http://localhost:5173 |
-| **API** | http://localhost:3001 |
-| **Prefeitura Mock** | http://localhost:4001 |
+| Serviço | URL | Descrição |
+|---------|-----|-----------|
+| **App (Nginx)** | http://localhost | Reverse proxy — ponto único de acesso |
+| **Frontend** | http://localhost:5173 | Acesso direto ao frontend |
+| **API** | http://localhost:3001 | Acesso direto à API |
+| **Prefeitura Mock** | http://localhost:4001 | Mock da prefeitura |
+
+> **Recomendado:** Acesse via `http://localhost` (Nginx proxy). O proxy roteia `/auth/*`, `/certificates*`, `/sales*`, `/health` para a API e todo o resto para o frontend.
 
 ### Credenciais de demo
 
@@ -203,6 +206,28 @@ A API e o Worker compartilham o **mesmo codebase e imagem Docker**, com entrypoi
 
 ---
 
+### 9. Reverse Proxy (Nginx)
+
+**O que foi feito:** Nginx como ponto único de entrada na porta 80, roteando `/auth/*`, `/certificates*`, `/sales*`, `/health` para a API e todo o resto para o frontend. Headers `X-Real-IP` e `X-Forwarded-For` propagados.
+
+### 10. N8n Workflow
+
+**O que foi feito:** Exportado um workflow N8n (`n8n/nfse-webhook-workflow.json`) que recebe o webhook via `POST /nfse-webhook`, separa eventos de sucesso e erro, e extrai os campos relevantes. Para usar, importe no N8n e configure `WEBHOOK_URL` no .env apontando para a URL do webhook no N8n.
+
+---
+
+## Diferenciais Implementados
+
+| Bônus | Status |
+|-------|--------|
+| Retries/backoff + idempotência | Implementado |
+| Testes unitários do emissor | 25 testes (crypto, XML, prefeitura client) |
+| CI (GitHub Actions) | Lint + test + build Docker images |
+| Reverse proxy Nginx | Porta 80 unificando front + API |
+| Export de workflow N8n | `n8n/nfse-webhook-workflow.json` |
+
+---
+
 ## Stack Técnica
 
 | Camada | Tecnologia |
@@ -212,10 +237,12 @@ A API e o Worker compartilham o **mesmo codebase e imagem Docker**, com entrypoi
 | **Banco** | PostgreSQL 16 |
 | **Fila** | Redis 7 + BullMQ 5 |
 | **Frontend** | React 19 + Vite + TypeScript + CSS Modules |
-| **Infra** | Docker + Docker Compose |
+| **Infra** | Docker + Docker Compose + Nginx |
+| **CI** | GitHub Actions |
 | **Segurança** | @fastify/helmet, @fastify/cors, @fastify/rate-limit, @fastify/jwt, bcryptjs, AES-256-GCM |
 | **Validação** | Zod |
 | **XML** | fast-xml-parser |
+| **Testes** | Vitest |
 
 ---
 
