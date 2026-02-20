@@ -1,0 +1,28 @@
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.pending {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--warning);
+}
+
+.processing {
+  background: rgba(59, 130, 246, 0.15);
+  color: var(--processing);
+}
+
+.success {
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--success);
+}
+
+.error {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--error);
+}
