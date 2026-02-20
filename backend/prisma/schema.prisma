@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  email        String        @unique @db.VarChar(255)
+  passwordHash String        @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  certificates Certificate[]
+  sales        Sale[]
+
+  @@map("users")
+}
+
+model Certificate {
+  id                String            @id @default(uuid()) @db.Uuid
+  userId            String            @map("user_id") @db.Uuid
+  label             String            @db.VarChar(100)
+  pfxData           Bytes             @map("pfx_data")
+  passwordEncrypted Bytes             @map("password_encrypted")
+  passwordIv        Bytes             @map("password_iv")
+  passwordAuthTag   Bytes             @map("password_auth_tag")
+  serialNumber      String?           @map("serial_number") @db.VarChar(100)
+  expiresAt         DateTime?         @map("expires_at")
+  status            CertificateStatus @default(ACTIVE)
+  createdAt         DateTime          @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("certificates")
+}
+
+enum CertificateStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+model Sale {
+  id              String     @id @default(uuid()) @db.Uuid
+  userId          String     @map("user_id") @db.Uuid
+  idempotencyKey  String     @unique @map("idempotency_key") @db.VarChar(64)
+  status          SaleStatus @default(PENDING)
+
+  serviceCode     String     @map("service_code") @db.VarChar(10)
+  description     String     @db.VarChar(2000)
+  amount          Decimal    @db.Decimal(15, 2)
+  aliquotaIss     Decimal    @map("aliquota_iss") @db.Decimal(5, 4)
+  valorIss        Decimal    @map("valor_iss") @db.Decimal(15, 2)
+
+  tomadorDocument String     @map("tomador_document") @db.VarChar(14)
+  tomadorName     String     @map("tomador_name") @db.VarChar(255)
+  tomadorEmail    String?    @map("tomador_email") @db.VarChar(255)
+
+  nfseNumero      String?    @map("nfse_numero") @db.VarChar(30)
+  nfseCodigoVerif String?    @map("nfse_codigo_verificacao") @db.VarChar(50)
+  nfseXml         String?    @map("nfse_xml")
+  protocol        String?    @db.VarChar(100)
+  errorMessage    String?    @map("error_message") @db.VarChar(2000)
+
+  attempts        Int        @default(0)
+  processedAt     DateTime?  @map("processed_at")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([createdAt])
+  @@map("sales")
+}
+
+enum SaleStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  ERROR
+}
